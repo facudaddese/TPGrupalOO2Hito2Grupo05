@@ -1,6 +1,9 @@
 package com.unla.grupo5.services.impl;
 
+import com.unla.grupo5.dtos.PlatoCreateRequestDTO;
 import com.unla.grupo5.dtos.PlatoDTO;
+import com.unla.grupo5.dtos.PlatoResponseDTO;
+import com.unla.grupo5.exceptions.RecursoNoEncontradoException;
 import com.unla.grupo5.dtos.PlatoModificarDTO;
 import com.unla.grupo5.dtos.PlatoRequestDTO;
 import com.unla.grupo5.entities.Plato;
@@ -76,6 +79,52 @@ public class PlatoService implements com.unla.grupo5.services.PlatoService {
     @Transactional(readOnly = true)
     public List<Plato> traerPorUnidad(Long idUnidadVenta) {
         return platoRepository.findByUnidadDeVentaId(idUnidadVenta);
+    }
+
+    // Alta desde la API REST
+    @Override
+    @Transactional
+    public PlatoResponseDTO registrarPlatoApi(PlatoCreateRequestDTO dto) {
+        UnidadDeVenta unidad = unidadDeVentaRepository.findById(dto.getIdUnidadDeVenta())
+                .orElseThrow(() -> new RecursoNoEncontradoException("Unidad de venta", dto.getIdUnidadDeVenta()));
+
+        String nombre = dto.getNombre().trim();
+        if (nombre.isEmpty()) {
+            throw new IllegalArgumentException("El nombre es obligatorio");
+        }
+        if (platoRepository.existsByNombreIgnoreCaseAndUnidadDeVentaId(nombre, unidad.getId())) {
+            throw new IllegalArgumentException("Ya existe un plato llamado " + nombre + " en esta unidad de venta.");
+        }
+
+        Plato plato = new Plato();
+        plato.setNombre(nombre);
+        plato.setPrecio(dto.getPrecio());
+        plato.setCostoProduccion(dto.getCostoProduccion());
+        plato.setUnidadDeVenta(unidad);
+
+        return PlatoResponseDTO.fromEntity(platoRepository.save(plato));
+    }
+
+    // Búsqueda desde la API REST: nombre parcial, unidad y rango de precio (todos opcionales)
+    @Override
+    @Transactional(readOnly = true)
+    public List<PlatoResponseDTO> buscarPlatosApi(String nombre, Long idUnidadDeVenta, Double precioMinimo, Double precioMaximo) {
+        String nombreFiltro = (nombre != null && !nombre.isBlank()) ? nombre.trim() : null;
+
+        if (precioMinimo != null && precioMinimo < 0) {
+            throw new IllegalArgumentException("El precio mínimo no puede ser negativo.");
+        }
+        if (precioMaximo != null && precioMaximo < 0) {
+            throw new IllegalArgumentException("El precio máximo no puede ser negativo.");
+        }
+        if (precioMinimo != null && precioMaximo != null && precioMinimo > precioMaximo) {
+            throw new IllegalArgumentException("El precio mínimo no puede ser mayor al precio máximo.");
+        }
+
+        return platoRepository.buscarConFiltros(nombreFiltro, idUnidadDeVenta, precioMinimo, precioMaximo)
+                .stream()
+                .map(PlatoResponseDTO::fromEntity)
+                .toList();
     }
 
     // Plato estrella: el plato de la unidad que aparece en más pedidos dentro del festival
