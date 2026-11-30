@@ -15,6 +15,5 @@ public class PedidoRequestDTO {
     @Valid
     private List<ItemPedidoRequestDTO> items = new ArrayList<>();
 
-    // Lo completa el controlador con la unidad del responsable logueado (no viene del formulario)
     private Long idUnidadVenta;
 }
