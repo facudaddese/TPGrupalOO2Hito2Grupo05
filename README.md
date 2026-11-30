@@ -166,8 +166,8 @@ http://localhost:8080
 | API-03 | Consulta de empleado por ID (`GET /api/staff/{id}`) | Facundo D'Addese | [PR](https://github.com/facudaddese/TPGrupalOO2Hito2Grupo05/pull/46) |
 | API-04 | Documentación OpenAPI / Swagger en `StaffRestController` | Facundo D'Addese | [PR](https://github.com/facudaddese/TPGrupalOO2Hito2Grupo05/pull/47) |
 | API-05 | Filtro por fecha de ingreso (`fechaIngresoDesde`) en `GET /api/staff/buscar` | Facundo D'Addese | [PR](https://github.com/facudaddese/TPGrupalOO2Hito2Grupo05/pull/48) |
-| API-06 | Alta de plato (`POST /api/platos`) | Daira Mazza | [PR](LINK_PR) |
-| API-07 | Búsqueda de platos con filtros (`GET /api/platos/buscar`) | Daira Mazza | [PR](LINK_PR) |
+| API-06 | Alta de plato (`POST /api/platos`) | Daira Mazza | [PR](https://github.com/facudaddese/TPGrupalOO2Hito2Grupo05/pull/49) |
+| API-07 | Búsqueda de platos con filtros (`GET /api/platos/buscar`) | Daira Mazza | [PR](https://github.com/facudaddese/TPGrupalOO2Hito2Grupo05/pull/49) |
 
 ## Controladores:
 
