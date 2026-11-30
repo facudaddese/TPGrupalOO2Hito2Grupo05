@@ -166,9 +166,12 @@ http://localhost:8080
 | API-03 | Consulta de empleado por ID (`GET /api/staff/{id}`) | Facundo D'Addese | [PR](https://github.com/facudaddese/TPGrupalOO2Hito2Grupo05/pull/46) |
 | API-04 | Documentación OpenAPI / Swagger en `StaffRestController` | Facundo D'Addese | [PR](https://github.com/facudaddese/TPGrupalOO2Hito2Grupo05/pull/47) |
 | API-05 | Filtro por fecha de ingreso (`fechaIngresoDesde`) en `GET /api/staff/buscar` | Facundo D'Addese | [PR](https://github.com/facudaddese/TPGrupalOO2Hito2Grupo05/pull/48) |
+| API-06 | Alta de plato (`POST /api/platos`) | Daira Mazza | [PR](LINK_PR) |
+| API-07 | Búsqueda de platos con filtros (`GET /api/platos/buscar`) | Daira Mazza | [PR](LINK_PR) |
 
 ## Controladores:
 
 | Controlador | Responsable | Detalle |
 | :--- | :--- | :--- |
 | `StaffRestController` (`/api/staff`) | Facundo D'Addese | Gestiona el alta de un nuevo empleado (Cajero/Cocinero) (`POST`), la búsqueda filtrada por nombre, apellido, tipo, unidad de venta, estado activo y fecha de ingreso desde (`GET /buscar`) y la consulta por ID (`GET /{id}`) obteniendo al empleado del Staff, utilizando DTOs, documentación Swagger y manejo global de errores. |
+| `PlatoRestController` (`/api/platos`) | Daira Mazza | Gestiona el alta de un plato asociado a una unidad de venta (`POST`), validando nombre obligatorio y único dentro de la unidad, precio mayor a 0 y costo de producción no negativo, y la búsqueda filtrada por nombre (parcial), unidad de venta y rango de precio mínimo/máximo (`GET /buscar`), utilizando DTOs, documentación Swagger y manejo global de errores. |

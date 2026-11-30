@@ -24,6 +24,18 @@ public interface PlatoRepository extends JpaRepository<Plato, Long> {
             "ORDER BY COUNT(DISTINCT pe.id) DESC, SUM(i.cantidad) DESC, p.nombre ASC")
     List<PlatoDTO> rankingPlatosPorPedidos(@Param("idUnidad") Long idUnidad, @Param("idFestival") Long idFestival);
 
+    // Búsqueda para la API: todos los filtros son opcionales (null = no filtra)
+    @Query("SELECT p FROM Plato p WHERE " +
+            "(:nombre IS NULL OR LOWER(p.nombre) LIKE LOWER(CONCAT('%', :nombre, '%'))) AND " +
+            "(:idUnidadDeVenta IS NULL OR p.unidadDeVenta.id = :idUnidadDeVenta) AND " +
+            "(:precioMinimo IS NULL OR p.precio >= :precioMinimo) AND " +
+            "(:precioMaximo IS NULL OR p.precio <= :precioMaximo) " +
+            "ORDER BY p.nombre ASC")
+    List<Plato> buscarConFiltros(@Param("nombre") String nombre,
+                                 @Param("idUnidadDeVenta") Long idUnidadDeVenta,
+                                 @Param("precioMinimo") Double precioMinimo,
+                                 @Param("precioMaximo") Double precioMaximo);
+
     // El nombre de un plato no puede repetirse dentro de la misma unidad de venta
     boolean existsByNombreIgnoreCaseAndUnidadDeVentaId(String nombre, Long idUnidadVenta);
 
