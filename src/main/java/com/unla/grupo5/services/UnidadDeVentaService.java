@@ -37,6 +37,8 @@ public interface UnidadDeVentaService {
 
     RentabilidadNetaDTO calcularRentabilidadNetaEntreFechas(UnidadDeVenta unidad, Festival festival, LocalDate fechaDesde, LocalDate fechaHasta);
 
+    RentabilidadNetaDTO obtenerRentabilidadNeta(Long idFestival, Long idUnidadDeVenta, LocalDate fechaDesde, LocalDate fechaHasta);
+
     List<UnidadDeVenta> listarPorFestivalOrdenadoPorCantidadPedidos(Long idFestival);
 
     // Gestiones de Caja para la acción del Cajero / Responsable
