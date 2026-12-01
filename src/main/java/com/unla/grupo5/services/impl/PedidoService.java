@@ -6,6 +6,7 @@ import com.unla.grupo5.entities.ItemPedido;
 import com.unla.grupo5.entities.Pedido;
 import com.unla.grupo5.entities.Plato;
 import com.unla.grupo5.entities.UnidadDeVenta;
+import com.unla.grupo5.exceptions.RecursoNoEncontradoException;
 import com.unla.grupo5.repositories.PedidoRepository;
 import com.unla.grupo5.repositories.PlatoRepository;
 import com.unla.grupo5.repositories.UnidadDeVentaRepository;
@@ -15,6 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Locale;
 
 @Service
 public class PedidoService implements com.unla.grupo5.services.PedidoService {
@@ -86,4 +88,38 @@ public class PedidoService implements com.unla.grupo5.services.PedidoService {
     public List<Pedido> traerPorUnidadConItems(Long idUnidadVenta) {
         return pedidoRepository.findByUnidadDeVentaIdConItems(idUnidadVenta);
     }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<Pedido> buscarPedidos(LocalDate fechaDesde, LocalDate fechaHasta, Long idFestival, Long idUnidadDeVenta, Double importeMinimo, Double importeMaximo, String ordenTotal) {
+
+        if (fechaDesde != null && fechaHasta != null && fechaDesde.isAfter(fechaHasta)) {
+            throw new IllegalArgumentException("La fecha inicial no puede ser posterior a la fecha final.");
+        }
+
+        if (importeMinimo != null && importeMaximo != null && importeMinimo > importeMaximo) {
+            throw new IllegalArgumentException("El importe mínimo no puede superar al importe máximo.");
+        }
+
+        if (ordenTotal != null && !ordenTotal.isBlank()) {
+            ordenTotal = ordenTotal.trim().toUpperCase(Locale.ROOT);
+
+            if (!ordenTotal.equals("ASC") && !ordenTotal.equals("DESC")) {
+                throw new IllegalArgumentException("El ordenamiento debe ser ASC o DESC.");
+            }
+        } else {
+            ordenTotal = null;
+        }
+
+        return pedidoRepository.buscarConFiltros(fechaDesde, fechaHasta, idFestival, idUnidadDeVenta, importeMinimo, importeMaximo, ordenTotal);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Pedido buscarDetallePorId(Long idPedido) {
+
+        return pedidoRepository.buscarDetallePorId(idPedido)
+                .orElseThrow(() -> new RecursoNoEncontradoException("Pedido" , idPedido));
+    }
+
 }

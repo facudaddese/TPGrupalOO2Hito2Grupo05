@@ -48,4 +48,13 @@ public class Pedido {
         }
         return sb.toString();
     }
+
+    public Long getIdFestivalPedido() {
+        return this.unidadDeVenta.getFestival().getId();
+    }
+
+    public String getNombreFestivalPedido() {
+        return this.unidadDeVenta.getFestival().getNombre();
+    }
+
 }
