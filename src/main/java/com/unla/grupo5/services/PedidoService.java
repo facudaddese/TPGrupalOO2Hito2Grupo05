@@ -14,4 +14,7 @@ public interface PedidoService {
     List<Pedido> traerPorUnidadConItems(Long idUnidadVenta);
 
     List<Pedido> buscarPedidos(LocalDate fechaDesde, LocalDate fechaHasta, Long idFestival, Long idUnidadDeVenta, Double importeMinimo, Double importeMaximo, String ordenTotal);
+
+    Pedido buscarDetallePorId(Long idPedido);
+
 }

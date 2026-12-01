@@ -16,6 +16,8 @@ public class PedidoResponseDTO {
     private LocalDate fecha;
     private double total;
     private Long idUnidadVenta;
+    private Long idFestival;
+    private String nombreFestival;
     private List<ItemPedidoResponseDTO> items;
 
     public static PedidoResponseDTO desde(Pedido pedido) {
@@ -30,6 +32,6 @@ public class PedidoResponseDTO {
                         ))
                         .collect(Collectors.toList());
 
-        return new PedidoResponseDTO(pedido.getId(), pedido.getFecha(), pedido.getTotal(), pedido.getUnidadDeVenta().getId(), items);
+        return new PedidoResponseDTO(pedido.getId(), pedido.getFecha(), pedido.getTotal(), pedido.getUnidadDeVenta().getId(),pedido.getIdFestivalPedido(),pedido.getNombreFestivalPedido(), items);
     }
 }

@@ -6,6 +6,7 @@ import com.unla.grupo5.entities.ItemPedido;
 import com.unla.grupo5.entities.Pedido;
 import com.unla.grupo5.entities.Plato;
 import com.unla.grupo5.entities.UnidadDeVenta;
+import com.unla.grupo5.exceptions.RecursoNoEncontradoException;
 import com.unla.grupo5.repositories.PedidoRepository;
 import com.unla.grupo5.repositories.PlatoRepository;
 import com.unla.grupo5.repositories.UnidadDeVentaRepository;
@@ -112,4 +113,13 @@ public class PedidoService implements com.unla.grupo5.services.PedidoService {
 
         return pedidoRepository.buscarConFiltros(fechaDesde, fechaHasta, idFestival, idUnidadDeVenta, importeMinimo, importeMaximo, ordenTotal);
     }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Pedido buscarDetallePorId(Long idPedido) {
+
+        return pedidoRepository.buscarDetallePorId(idPedido)
+                .orElseThrow(() -> new RecursoNoEncontradoException("Pedido" , idPedido));
+    }
+
 }

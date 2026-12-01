@@ -8,6 +8,7 @@ import org.springframework.stereotype.Repository;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface PedidoRepository extends JpaRepository<Pedido, Long> {
@@ -16,6 +17,9 @@ public interface PedidoRepository extends JpaRepository<Pedido, Long> {
 
     @Query("SELECT DISTINCT p FROM Pedido p LEFT JOIN FETCH p.listaItems i LEFT JOIN FETCH i.plato WHERE p.unidadDeVenta.id = :idUnidadVenta ORDER BY p.fecha DESC, p.id DESC")
     List<Pedido> findByUnidadDeVentaIdConItems(@Param("idUnidadVenta") Long idUnidadVenta);
+
+    @Query("SELECT DISTINCT p FROM Pedido p LEFT JOIN FETCH p.unidadDeVenta u LEFT JOIN FETCH u.festival LEFT JOIN FETCH p.listaItems i LEFT JOIN FETCH i.plato WHERE p.id = :idPedido")
+    Optional<Pedido> buscarDetallePorId(@Param("idPedido") Long idPedido);
 
     @Query("""
     SELECT DISTINCT p

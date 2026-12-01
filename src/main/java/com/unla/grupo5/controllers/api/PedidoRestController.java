@@ -120,5 +120,38 @@ public class PedidoRestController {
         return ResponseEntity.ok(respuesta);
     }
 
+    @GetMapping("/{idPedido}")
+    @Operation(
+            summary = "Consultar detalle de un pedido por ID",
+            description = "Obtiene toda la información de un pedido mediante su identificador, incluyendo unidad de venta, festival y platos solicitados."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Pedido encontrado correctamente",
+                    content = @Content(
+                            mediaType = "application/json",
+                            schema = @Schema(
+                                    implementation = PedidoResponseDTO.class
+                            )
+                    )
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "No existe un pedido con el identificador indicado"
+            )
+    })
+    public ResponseEntity<PedidoResponseDTO> buscarDetallePedido(
+
+            @Parameter(
+                    description = "Identificador del pedido",
+                    example = "15"
+            )
+            @PathVariable Long idPedido
+    ) {
+
+        Pedido pedido = pedidoService.buscarDetallePorId(idPedido);
+        return ResponseEntity.ok(PedidoResponseDTO.desde(pedido));
+    }
 
 }
