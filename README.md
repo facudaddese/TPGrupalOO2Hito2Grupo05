@@ -168,6 +168,9 @@ http://localhost:8080
 | API-05 | Filtro por fecha de ingreso (`fechaIngresoDesde`) en `GET /api/staff/buscar` | Facundo D'Addese | [PR](https://github.com/facudaddese/TPGrupalOO2Hito2Grupo05/pull/48) |
 | API-06 | Alta de plato (`POST /api/platos`) | Daira Mazza | [PR](https://github.com/facudaddese/TPGrupalOO2Hito2Grupo05/pull/49) |
 | API-07 | Búsqueda de platos con filtros (`GET /api/platos/buscar`) | Daira Mazza | [PR](https://github.com/facudaddese/TPGrupalOO2Hito2Grupo05/pull/49) |
+| API-08 | Alta de pedidos (`POST /api/pedidos`) | Malena Lescano | [PR](https://github.com/facudaddese/TPGrupalOO2Hito2Grupo05/pull/50) |
+| API-09 | Búsqueda de pedidos con filtros (`GET /api/pedidos/buscar`) | Malena Lescano | [PR](https://github.com/facudaddese/TPGrupalOO2Hito2Grupo05/pull/50) |
+| API-10 | Consulta de detalle de un pedido por ID (`GET /api/pedidos/{id}`) | Malena Lescano | [PR](https://github.com/facudaddese/TPGrupalOO2Hito2Grupo05/pull/50) |
 
 ## Controladores:
 
@@ -175,3 +178,5 @@ http://localhost:8080
 | :--- | :--- | :--- |
 | `StaffRestController` (`/api/staff`) | Facundo D'Addese | Gestiona el alta de un nuevo empleado (Cajero/Cocinero) (`POST`), la búsqueda filtrada por nombre, apellido, tipo, unidad de venta, estado activo y fecha de ingreso desde (`GET /buscar`) y la consulta por ID (`GET /{id}`) obteniendo al empleado del Staff, utilizando DTOs, documentación Swagger y manejo global de errores. |
 | `PlatoRestController` (`/api/platos`) | Daira Mazza | Gestiona el alta de un plato asociado a una unidad de venta (`POST`), validando nombre obligatorio y único dentro de la unidad, precio mayor a 0 y costo de producción no negativo, y la búsqueda filtrada por nombre (parcial), unidad de venta y rango de precio mínimo/máximo (`GET /buscar`), utilizando DTOs, documentación Swagger y manejo global de errores. |
+| `PedidoRestController` (`/api/pedidos`) | Malena Lescano | Gestiona el alta de un pedido (`POST`), Búsqueda filtrada de pedidos por rango de fechas, id de festival o unidad de venta, rango de importe total de los pedidos y ordenamiento ascendente o descendente del resultado según el importe total (`GET /buscar`) y consulta del detalle completo por ID de pedido (`GET /{id}`)|
+
