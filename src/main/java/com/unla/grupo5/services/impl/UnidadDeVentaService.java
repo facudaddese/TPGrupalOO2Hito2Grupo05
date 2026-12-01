@@ -2,6 +2,7 @@ package com.unla.grupo5.services.impl;
 
 import com.unla.grupo5.dtos.*;
 import com.unla.grupo5.entities.*;
+import com.unla.grupo5.exceptions.RecursoNoEncontradoException;
 import com.unla.grupo5.repositories.*;
 import com.unla.grupo5.services.EmailService;
 import org.hibernate.Hibernate;
@@ -409,6 +410,37 @@ public class UnidadDeVentaService implements com.unla.grupo5.services.UnidadDeVe
         double rentabilidadNeta = (totalVentas - costoPlatos) - totalSueldos - canon;
 
         return new RentabilidadNetaDTO(totalVentas, costoPlatos, totalSueldos, canon, rentabilidadNeta);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public RentabilidadNetaDTO obtenerRentabilidadNeta(Long idFestival, Long idUnidadDeVenta, LocalDate fechaDesde, LocalDate fechaHasta) {
+
+        if (fechaDesde == null || fechaHasta == null) {
+            throw new IllegalArgumentException("Las fechas de inicio y fin son obligatorias.");
+        }
+
+        if (fechaDesde.isAfter(fechaHasta)) {
+            throw new IllegalArgumentException("La fecha inicial no puede ser posterior a la fecha final.");
+        }
+
+        Festival festival = festivalRepository.findById(idFestival)
+                .orElseThrow(() ->
+                        new RecursoNoEncontradoException("El festival seleccionado no existe."));
+
+        UnidadDeVenta unidad = unidadDeVentaRepository.findById(idUnidadDeVenta)
+                .orElseThrow(() -> new RecursoNoEncontradoException("La unidad de venta seleccionada no existe."));
+
+
+        if (unidad.getFestival() == null || !unidad.getFestival().getId().equals(festival.getId())) {
+            throw new IllegalArgumentException("La unidad de venta no pertenece al festival seleccionado.");
+        }
+
+        if (fechaDesde.isBefore(festival.getFechaInicio()) || fechaHasta.isAfter(festival.getFechaFin())) {
+            throw new IllegalArgumentException("El período consultado debe estar dentro de las fechas del festival.");
+        }
+
+        return calcularRentabilidadNetaEntreFechas(unidad, festival, fechaDesde, fechaHasta);
     }
 
     private String generarCodigoAutomatico(UnidadDeVenta unidad) {
