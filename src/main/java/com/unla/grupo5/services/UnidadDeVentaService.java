@@ -45,4 +45,15 @@ public interface UnidadDeVentaService {
     void cerrarCaja(Long idUnidad);
 
     void abrirCaja(Long idUnidad);
+
+    UnidadDeVentaResponseDTO crearUnidadApi(UnidadDeVentaCreateRequestDTO dto);
+
+    List<UnidadDeVentaResponseDTO> buscarUnidadesApi(
+            String nombre,
+            String tipo,
+            Integer superficieMinima,
+            Integer superficieMaxima,
+            Long idResponsable
+    );
+
 }

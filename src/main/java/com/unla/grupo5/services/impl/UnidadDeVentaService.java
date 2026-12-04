@@ -495,4 +495,180 @@ public class UnidadDeVentaService implements com.unla.grupo5.services.UnidadDeVe
         unidad.setCajaAbierta(true);
         unidadDeVentaRepository.save(unidad);
     }
+
+    private String normalizarYValidarTipo(String tipoRaw) {
+        if (tipoRaw == null || tipoRaw.isBlank()) {
+            throw new IllegalArgumentException("El tipo de unidad es obligatorio.");
+        }
+        String normalizado = tipoRaw.trim().toUpperCase();
+        if ("FOOD_TRUCK".equals(normalizado) || "FOODTRUCK".equals(normalizado)) {
+            return "FOOD_TRUCK";
+        }
+        if ("PUESTO_DESARMABLE".equals(normalizado)) {
+            return "PUESTO_DESARMABLE";
+        }
+        throw new IllegalArgumentException(
+                "Tipo de unidad no válido: '" + tipoRaw + "'. Valores admitidos: FOOD_TRUCK, PUESTO_DESARMABLE."
+        );
+    }
+
+    private UnidadDeVenta construirSubtipoParaApi(UnidadDeVentaCreateRequestDTO dto, String tipoNormalizado) {
+        if ("FOOD_TRUCK".equals(tipoNormalizado)) {
+            if (dto.getPatente() == null || dto.getPatente().isBlank()) {
+                throw new IllegalArgumentException("La patente es obligatoria para un Food Truck.");
+            }
+            FoodTruck foodTruck = new FoodTruck();
+            foodTruck.setPatente(dto.getPatente().trim().toUpperCase());
+            foodTruck.setConexion(Boolean.TRUE.equals(dto.getConexion()));
+            return foodTruck;
+        }
+
+        if (dto.getCantidadCarpas() == null || dto.getCantidadCarpas() < 1) {
+            throw new IllegalArgumentException("La cantidad de carpas debe ser mayor a 0 para un Puesto Desarmable.");
+        }
+        if (dto.getTiempoMontaje() == null || dto.getTiempoMontaje() <= 0) {
+            throw new IllegalArgumentException("El tiempo de montaje debe ser mayor a 0 para un Puesto Desarmable.");
+        }
+        PuestoDesarmable puesto = new PuestoDesarmable();
+        puesto.setCantidadCarpas(dto.getCantidadCarpas());
+        puesto.setTiempoMontaje(dto.getTiempoMontaje());
+        return puesto;
+    }
+
+    private UnidadDeVentaResponseDTO mapearAResponseDTO(UnidadDeVenta unidad) {
+        UnidadDeVenta real = (UnidadDeVenta) Hibernate.unproxy(unidad);
+
+        UnidadDeVentaResponseDTO.UnidadDeVentaResponseDTOBuilder builder = UnidadDeVentaResponseDTO.builder()
+                .id(real.getId())
+                .nombreComercial(real.getNombreComercial())
+                .codigo(real.getCodigo())
+                .superficie(real.getSuperficie())
+                .idFestival(real.getFestival() != null ? real.getFestival().getId() : null)
+                .idResponsable(real.getResponsable() != null ? real.getResponsable().getId() : null);
+
+        if (real instanceof FoodTruck ft) {
+            builder.tipo("FOOD_TRUCK")
+                    .patente(ft.getPatente())
+                    .conexion(ft.isConexion());
+        } else if (real instanceof PuestoDesarmable pd) {
+            builder.tipo("PUESTO_DESARMABLE")
+                    .cantidadCarpas(pd.getCantidadCarpas())
+                    .tiempoMontaje(pd.getTiempoMontaje());
+        } else {
+            builder.tipo("DESCONOCIDO");
+        }
+
+        return builder.build();
+    }
+
+    @Override
+    @Transactional
+    public UnidadDeVentaResponseDTO crearUnidadApi(UnidadDeVentaCreateRequestDTO dto) {
+        if (dto.getSuperficie() == null || dto.getSuperficie() <= 0) {
+            throw new IllegalArgumentException("La superficie debe ser un valor positivo.");
+        }
+
+        String tipoNormalizado = normalizarYValidarTipo(dto.getTipo());
+
+        Festival festival = festivalRepository.findById(dto.getIdFestival())
+                .orElseThrow(() -> new RecursoNoEncontradoException(
+                        "No se encontró el festival con ID: " + dto.getIdFestival()
+                ));
+
+        Usuario responsable = null;
+        if (dto.getIdResponsable() != null) {
+            responsable = usuarioRepository.findById(dto.getIdResponsable())
+                    .orElseThrow(() -> new RecursoNoEncontradoException(
+                            "No se encontró el usuario responsable con ID: " + dto.getIdResponsable()
+                    ));
+        }
+
+        UnidadDeVenta unidad = construirSubtipoParaApi(dto, tipoNormalizado);
+        unidad.setNombreComercial(dto.getNombreComercial().trim());
+        unidad.setSuperficie(dto.getSuperficie());
+        unidad.setFestival(festival);
+        unidad.setResponsable(responsable);
+        unidad.setCodigo(generarCodigoAutomatico(unidad));
+
+        UnidadDeVenta guardada = unidadDeVentaRepository.save(unidad);
+
+        if (responsable != null) {
+            responsable.setUnidadDeVenta(guardada);
+            usuarioRepository.save(responsable);
+        }
+
+        return mapearAResponseDTO(guardada);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<UnidadDeVentaResponseDTO> buscarUnidadesApi(
+            String nombre,
+            String tipo,
+            Integer superficieMinima,
+            Integer superficieMaxima,
+            Long idResponsable) {
+
+        if (superficieMinima != null && superficieMinima < 0) {
+            throw new IllegalArgumentException("La superficie mínima no puede ser negativa.");
+        }
+        if (superficieMaxima != null && superficieMaxima < 0) {
+            throw new IllegalArgumentException("La superficie máxima no puede ser negativa.");
+        }
+        if (superficieMinima != null && superficieMaxima != null && superficieMinima > superficieMaxima) {
+            throw new IllegalArgumentException("La superficie mínima no puede ser mayor que la superficie máxima.");
+        }
+
+        String tipoFiltro = null;
+        if (tipo != null && !tipo.isBlank()) {
+            tipoFiltro = normalizarYValidarTipo(tipo);
+        }
+
+        final String nombreFiltro = (nombre != null && !nombre.isBlank()) ? nombre.trim().toLowerCase() : null;
+        final String tipoFinal = tipoFiltro;
+
+        return unidadDeVentaRepository.findAll().stream()
+                .filter(u -> {
+                    UnidadDeVenta real = (UnidadDeVenta) Hibernate.unproxy(u);
+
+                    if (nombreFiltro != null) {
+                        if (real.getNombreComercial() == null ||
+                                !real.getNombreComercial().toLowerCase().contains(nombreFiltro)) {
+                            return false;
+                        }
+                    }
+
+                    if (tipoFinal != null) {
+                        if ("FOOD_TRUCK".equals(tipoFinal) && !(real instanceof FoodTruck)) {
+                            return false;
+                        }
+                        if ("PUESTO_DESARMABLE".equals(tipoFinal) && !(real instanceof PuestoDesarmable)) {
+                            return false;
+                        }
+                    }
+
+                    if (superficieMinima != null) {
+                        if (real.getSuperficie() == null || real.getSuperficie() < superficieMinima) {
+                            return false;
+                        }
+                    }
+
+                    if (superficieMaxima != null) {
+                        if (real.getSuperficie() == null || real.getSuperficie() > superficieMaxima) {
+                            return false;
+                        }
+                    }
+
+                    if (idResponsable != null) {
+                        if (real.getResponsable() == null || !idResponsable.equals(real.getResponsable().getId())) {
+                            return false;
+                        }
+                    }
+
+                    return true;
+                })
+                .map(this::mapearAResponseDTO)
+                .toList();
+    }
+
 }
