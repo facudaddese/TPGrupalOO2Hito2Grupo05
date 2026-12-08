@@ -172,6 +172,8 @@ http://localhost:8080
 | API-09 | Búsqueda de pedidos con filtros (`GET /api/pedidos/buscar`) | Malena Lescano | [PR](https://github.com/facudaddese/TPGrupalOO2Hito2Grupo05/pull/50) |
 | API-10 | Consulta de detalle de un pedido por ID (`GET /api/pedidos/{id}`) | Malena Lescano | [PR](https://github.com/facudaddese/TPGrupalOO2Hito2Grupo05/pull/50) |
 | API-11 | Consulta de rentabilidad neta de una unidad de venta en rango de fechas (`GET /api/reportes/rentabilidad`) | Malena Lescano | [PR](https://github.com/facudaddese/TPGrupalOO2Hito2Grupo05/pull/51) |
+| API-12 | Alta de unidad de venta (`POST /api/unidades-venta`) | Lautaro Gonzalez | [PR](https://github.com/facudaddese/TPGrupalOO2Hito2Grupo05/pull/52) |
+| API-13 | Búsqueda de unidades de venta con filtros (`GET /api/unidades-venta/buscar`) | Lautaro Gonzalez | [PR](https://github.com/facudaddese/TPGrupalOO2Hito2Grupo05/pull/52) |
 
 ## Controladores:
 
@@ -181,4 +183,5 @@ http://localhost:8080
 | `PlatoRestController` (`/api/platos`) | Daira Mazza | Gestiona el alta de un plato asociado a una unidad de venta (`POST`), validando nombre obligatorio y único dentro de la unidad, precio mayor a 0 y costo de producción no negativo, y la búsqueda filtrada por nombre (parcial), unidad de venta y rango de precio mínimo/máximo (`GET /buscar`), utilizando DTOs, documentación Swagger y manejo global de errores. |
 | `PedidoRestController` (`/api/pedidos`) | Malena Lescano | Gestiona el alta de un pedido (`POST`), Búsqueda filtrada de pedidos por rango de fechas, id de festival o unidad de venta, rango de importe total de los pedidos y ordenamiento ascendente o descendente del resultado según el importe total (`GET /buscar`) y consulta del detalle completo por ID de pedido (`GET /{id}`)|
 | `ReporteRestController` (`/api/reportes`) | Malena Lescano | Consulta la rentabilidad neta de una unidad de venta con su ID en un festival especificado entre un rango de fechas (`GET /rentabilidad`)|
+| `UnidadDeVentaRestController` (`/api/unidades-venta`) | Lautaro Gonzalez | Gestiona el alta de una unidad de venta (`FOOD_TRUCK` o `PUESTO_DESARMABLE`) validando datos comunes, existencia de festival/responsable y atributos específicos del subtipo (`POST`), y la búsqueda filtrada por nombre, tipo, rango de superficie e ID de responsable (`GET /buscar`), utilizando DTOs, `Hibernate.unproxy`, documentación Swagger, pruebas unitarias y manejo global de errores. |
 
